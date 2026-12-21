@@ -138,6 +138,28 @@
   .song-check .bad { color: #F3A07F; }
   .song-check .good { color: #9FD8B8; }
   .foot { color: var(--mist); font-size: .92rem; margin-top: 28px; line-height: 1.5; }
+  .foot-comment { margin-bottom: 14px; }
+
+  /* ---------- Leave a comment ---------- */
+  .comment { position: fixed; inset: 0; z-index: 45; background: var(--night); overflow-y: auto; }
+  .cm-top { display: flex; align-items: center; padding: calc(10px + var(--safe-t)) 12px 0; }
+  .cm-body { width: 100%; max-width: 34rem; margin: 0 auto; padding: 8px 20px calc(32px + var(--safe-b)); }
+  .cm-title { font-family: var(--serif); font-weight: 600; font-size: 1.7rem; line-height: 1.2; margin: 4px 0 4px; }
+  .cm-song { color: var(--mist); font-size: 1.05rem; margin: 0 0 22px; }
+  .cm-label { display: block; font-weight: 600; margin: 0 0 6px; }
+  .cm-label span { color: var(--mist); font-weight: 400; }
+  .cm-input {
+    display: block; width: 100%; margin: 0 0 18px; padding: 12px 14px;
+    background: var(--deep); color: var(--linen); border: 1.5px solid var(--line); border-radius: 12px;
+    font: inherit; font-size: 1.05rem; line-height: 1.45;
+  }
+  .cm-input:focus { outline: none; border-color: var(--dawn); }
+  .cm-text { min-height: 9.5rem; resize: vertical; }
+  .cm-msg { color: #F3A07F; margin: -6px 0 14px; min-height: 0; }
+  .cm-msg:empty { display: none; }
+  .cm-send { width: 100%; }
+  .cm-send:disabled { opacity: .6; }
+  .cm-note { color: var(--mist); font-size: .95rem; margin: 14px 0 0; text-align: center; }
 
   /* ---------- Mini player ---------- */
   .mini {
@@ -182,10 +204,14 @@
   .p-head { position: relative; z-index: 1; text-align: center; padding: 2px 24px 4px; }
   .p-title { font-family: var(--serif); font-weight: 600; font-size: 1.55rem; line-height: 1.2; margin: 0; text-wrap: balance; }
   .p-ref { color: var(--mist); margin: 4px 0 0; font-size: 1rem; }
+  .p-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
+  .p-actions:not(:has(button:not([hidden]))) { display: none; }
   .btn-small {
-    margin-top: 10px; min-height: 40px; padding: 0 16px; border-radius: 999px;
+    min-height: 40px; padding: 0 16px; border-radius: 999px;
     border: 1.5px solid var(--dawn); color: var(--dawn); font-weight: 600; font-size: .95rem;
   }
+  .btn-small.quiet { border-color: var(--line); color: var(--linen); }
+  .btn-small svg { width: 17px; height: 17px; display: inline-block; vertical-align: -3px; margin-right: 6px; }
 
   .lyrics {
     position: relative; z-index: 1; flex: 1; min-height: 0;
@@ -343,6 +369,11 @@
   <ol class="songs" id="songs"></ol>
 
   <footer class="foot">
+    <div class="foot-comment" id="footComment" hidden>
+      <button class="btn-small quiet" id="homeComment" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg>Leave a comment
+      </button>
+    </div>
     <p id="iosHint" hidden>On an iPhone, tap the Share button, then “Add to Home Screen” to keep these songs one tap away.</p>
   </footer>
 </main>
@@ -372,7 +403,12 @@
   <div class="p-head">
     <h2 class="p-title" id="pTitle"></h2>
     <p class="p-ref" id="pRef" hidden></p>
-    <button class="btn-small" id="pTime" type="button" hidden>Time the lyrics</button>
+    <div class="p-actions">
+      <button class="btn-small quiet" id="pComment" type="button" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg>Leave a comment
+      </button>
+      <button class="btn-small" id="pTime" type="button" hidden>Time the lyrics</button>
+    </div>
   </div>
   <div class="lyrics untimed" id="lyrics">
     <div class="lyrics-inner" id="lyricsInner"></div>
@@ -441,6 +477,23 @@
   </div>
 </section>
 
+<section class="comment" id="comment" aria-labelledby="cmTitle" hidden>
+  <div class="cm-top">
+    <button class="text-btn" id="cmClose" type="button">Cancel</button>
+  </div>
+  <form class="cm-body" id="cmForm" novalidate>
+    <h3 class="cm-title" id="cmTitle">Leave a comment</h3>
+    <p class="cm-song" id="cmSong"></p>
+    <label class="cm-label" for="cmName">Your name <span>(optional)</span></label>
+    <input class="cm-input" id="cmName" type="text" autocomplete="name" maxlength="80">
+    <label class="cm-label" for="cmText">Your comment</label>
+    <textarea class="cm-input cm-text" id="cmText" rows="6" maxlength="2000"></textarea>
+    <p class="cm-msg" id="cmMsg" role="alert"></p>
+    <button class="btn btn-primary cm-send" id="cmSend" type="submit">Send comment</button>
+    <p class="cm-note" id="cmNote"></p>
+  </form>
+</section>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <audio id="audio" preload="metadata"></audio>
 
@@ -450,6 +503,17 @@
 
   /* ---------- Setup ---------- */
   const SONG_DIR = 'songs/';
+
+  // Listener comments go to a Google Form, which saves them in Ron's Google Sheet.
+  // These come from the form's pre-filled link. With formUrl left empty, the comment buttons stay hidden.
+  const COMMENTS = {
+    formUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSeeSSBHSZJQmEmhqcE5mIZwv9tKYoE0YmEmX35tPEUKm9vqxg/formResponse',
+    songField: 'entry.373655218',
+    nameField: 'entry.1431625162',
+    commentField: 'entry.963350695',
+    owner: 'Ron'
+  };
+  const commentsOn = !!(COMMENTS.formUrl && COMMENTS.commentField);
   const store0 = (() => { try { return localStorage.getItem('editor') === 'true'; } catch (e) { return false; } })();
   const editInUrl = new URLSearchParams(location.search).has('edit');
   let EDIT = editInUrl || store0;
@@ -471,6 +535,9 @@
     tmNext: $('tmNext'), tmAfter: $('tmAfter'), tmResult: $('tmResult'), tmOut: $('tmOut'),
     tmCopy: $('tmCopy'), tmDownload: $('tmDownload'), tmPreview: $('tmPreview'), tmAgain: $('tmAgain'), tmFile: $('tmFile'),
     tmBottom: $('tmBottom'), tmUndo: $('tmUndo'), tmRestart: $('tmRestart'), tmFinish: $('tmFinish'), tmTap: $('tmTap'),
+    pComment: $('pComment'), footComment: $('footComment'), homeComment: $('homeComment'),
+    comment: $('comment'), cmClose: $('cmClose'), cmForm: $('cmForm'), cmSong: $('cmSong'), cmName: $('cmName'),
+    cmText: $('cmText'), cmMsg: $('cmMsg'), cmSend: $('cmSend'), cmNote: $('cmNote'),
     toast: $('toast'), audio: $('audio')
   };
   const audio = els.audio;
@@ -1154,6 +1221,10 @@
       requestAnimationFrame(() => { syncLyrics(true); startFrames(); });
     } else if (name === 'timing') {
       els.timing.hidden = false;
+    } else if (name === 'comment') {
+      els.comment.hidden = false;
+      els.comment.scrollTop = 0;
+      setTimeout(() => (els.cmName.value ? els.cmText : els.cmName).focus(), 60);
     }
     updateWakeLock();
   }
@@ -1168,6 +1239,9 @@
       els.timing.hidden = true;
       if (timing.started && !timing.done) audio.pause();
       timing.started = false;
+    } else if (name === 'comment') {
+      els.comment.hidden = true;
+      if (document.activeElement && els.comment.contains(document.activeElement)) document.activeElement.blur();
     }
     updateWakeLock();
   }
@@ -1412,8 +1486,60 @@
     if (titleTaps.length >= 5) { titleTaps = []; setEditor(!EDIT); }
   }
 
+  /* ---------- Listener comments ---------- */
+  const cm = { forKey: null, label: '' };
+
+  function openComment(song) {
+    if (!commentsOn) return;
+    const key = song ? song.key : '(general)';
+    if (cm.forKey !== key) { els.cmText.value = ''; cm.forKey = key; }
+    cm.label = song ? song.title + (song.section ? ' (' + song.section + ')' : '') : 'General comment';
+    els.cmSong.textContent = song ? 'About “' + song.title + '”' : 'About the songs';
+    els.cmMsg.textContent = '';
+    els.cmName.value = els.cmName.value || store.get('commentName', '');
+    pushPanel('comment');
+  }
+
+  async function sendComment(e) {
+    if (e) e.preventDefault();
+    const text = els.cmText.value.trim();
+    const name = els.cmName.value.trim();
+    if (!text) { els.cmMsg.textContent = 'Write your comment first.'; els.cmText.focus(); return; }
+    if (navigator.onLine === false) { els.cmMsg.textContent = 'You’re offline. Connect to the internet and try again.'; return; }
+    els.cmMsg.textContent = '';
+    els.cmSend.disabled = true;
+    els.cmSend.textContent = 'Sending…';
+    const body = new URLSearchParams();
+    if (COMMENTS.songField) body.append(COMMENTS.songField, cm.label);
+    if (COMMENTS.nameField) body.append(COMMENTS.nameField, name);
+    body.append(COMMENTS.commentField, text);
+    try {
+      await fetch(COMMENTS.formUrl, { method: 'POST', mode: 'no-cors', body });
+      store.set('commentName', name);
+      els.cmText.value = '';
+      cm.forKey = null;
+      closePanel('comment');
+      toast('Comment sent. Thank you!');
+    } catch (err) {
+      els.cmMsg.textContent = 'Couldn’t send it. Check your internet connection and try again.';
+    } finally {
+      els.cmSend.disabled = false;
+      els.cmSend.textContent = 'Send comment';
+    }
+  }
+
   /* ---------- Wiring ---------- */
   function wire() {
+    if (commentsOn) {
+      els.pComment.hidden = false;
+      els.footComment.hidden = false;
+      els.cmNote.textContent = COMMENTS.owner ? 'Only ' + COMMENTS.owner + ' sees your comment.' : 'Your comment is private.';
+      els.pComment.addEventListener('click', () => openComment(cur()));
+      els.homeComment.addEventListener('click', () => openComment(null));
+      els.cmClose.addEventListener('click', () => closePanel('comment'));
+      els.cmForm.addEventListener('submit', sendComment);
+      els.cmText.addEventListener('input', () => { if (els.cmMsg.textContent) els.cmMsg.textContent = ''; });
+    }
     els.cTitle.addEventListener('click', onTitleTap);
     els.editOff.addEventListener('click', () => setEditor(false));
     els.tmAgain.addEventListener('click', timingAgain);
@@ -1480,6 +1606,7 @@
     els.tmPreview.addEventListener('click', timingPreview);
 
     document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && panelOpen('comment')) { closePanel('comment'); return; }
       if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
       if (e.code === 'Space') {
         if (panelOpen('timing') && !timing.done) { e.preventDefault(); timingTap(); }
